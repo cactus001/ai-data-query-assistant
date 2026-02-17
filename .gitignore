@@ -1,0 +1,5 @@
+.env
+.streamlit/secrets.toml
+financial_data.db
+__pycache__/
+*.pyc
