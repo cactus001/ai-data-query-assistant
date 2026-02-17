@@ -355,7 +355,7 @@ st.markdown("""
         <p class="de-metric-value">3 <span class="de-metric-badge">US · EU · UK</span></p>
     </div>
     <div class="de-metric">
-        <p class="de-metric-label">Vendors</p>
+        <p class="de-metric-label">Merchants</p>
         <p class="de-metric-value">20</p>
     </div>
     <div class="de-metric">
@@ -407,7 +407,7 @@ SUGGESTIONS = [
     "What were the top 5 spending categories last quarter?",
     "Show me all unapproved transactions over $5,000",
     "Compare total spend across all regions for Q4 2025",
-    "Which vendors had the highest total spend?",
+    "Which merchants had the highest total spend?",
     "How many transactions were approved within 24 hours?",
     "What was our total monthly spend from July to January?",
 ]

@@ -35,7 +35,7 @@ CATEGORIES = [
     (4002, "Accrued Expenses", "Liability"),
 ]
 
-VENDORS = [
+MERCHANTS = [
     (301, "Staples", "Office Supplies"),
     (302, "AWS", "Software Subscriptions"),
     (303, "Google Cloud", "Software Subscriptions"),
@@ -58,7 +58,7 @@ VENDORS = [
     (320, "Cushman & Wakefield", "Rent & Utilities"),
 ]
 
-VENDOR_CATEGORY_MAP = {
+MERCHANT_CATEGORY_MAP = {
     "Office Supplies": 1001,
     "Software Subscriptions": 1002,
     "Travel & Entertainment": 1003,
@@ -106,9 +106,9 @@ def create_tables(conn):
     """)
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS vendors (
-            vendor_id INTEGER PRIMARY KEY,
-            vendor_name TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS merchants (
+            merchant_id INTEGER PRIMARY KEY,
+            merchant_name TEXT NOT NULL,
             category TEXT NOT NULL
         )
     """)
@@ -118,8 +118,8 @@ def create_tables(conn):
             txn_id INTEGER PRIMARY KEY AUTOINCREMENT,
             date DATE NOT NULL,
             category_id INTEGER NOT NULL,
-            vendor_id INTEGER,
-            vendor_name TEXT,
+            merchant_id INTEGER,
+            merchant_name TEXT,
             amount DECIMAL(12,2) NOT NULL,
             currency TEXT NOT NULL,
             region TEXT NOT NULL,
@@ -127,7 +127,7 @@ def create_tables(conn):
             approved_at DATETIME,
             description TEXT,
             FOREIGN KEY (category_id) REFERENCES categories(category_id),
-            FOREIGN KEY (vendor_id) REFERENCES vendors(vendor_id)
+            FOREIGN KEY (merchant_id) REFERENCES merchants(merchant_id)
         )
     """)
 
@@ -147,9 +147,9 @@ def seed_reference_data(conn):
             "INSERT OR REPLACE INTO categories VALUES (?, ?, ?)", category
         )
 
-    for vendor in VENDORS:
+    for merchant in MERCHANTS:
         cursor.execute(
-            "INSERT OR REPLACE INTO vendors VALUES (?, ?, ?)", vendor
+            "INSERT OR REPLACE INTO merchants VALUES (?, ?, ?)", merchant
         )
 
     conn.commit()
@@ -163,7 +163,7 @@ def generate_transactions(conn, num_transactions=800):
     end_date = datetime(2026, 1, 31)
     date_range = (end_date - start_date).days
 
-    expense_vendors = [v for v in VENDORS if v[2] in VENDOR_CATEGORY_MAP]
+    expense_merchants = [m for m in MERCHANTS if m[2] in MERCHANT_CATEGORY_MAP]
 
     descriptions_map = {
         1001: ["Office supplies order", "Printer cartridges", "Desk accessories", "Stationery restock"],
@@ -179,9 +179,9 @@ def generate_transactions(conn, num_transactions=800):
     }
 
     for i in range(num_transactions):
-        vendor = random.choice(expense_vendors)
-        vendor_id, vendor_name, vendor_category = vendor
-        category_id = VENDOR_CATEGORY_MAP[vendor_category]
+        merchant = random.choice(expense_merchants)
+        merchant_id, merchant_name, merchant_category = merchant
+        category_id = MERCHANT_CATEGORY_MAP[merchant_category]
 
         region = random.choice(REGIONS)
         region_name = region[1]
@@ -212,13 +212,13 @@ def generate_transactions(conn, num_transactions=800):
 
         cursor.execute("""
             INSERT INTO transactions
-            (date, category_id, vendor_id, vendor_name, amount, currency, region, approved, approved_at, description)
+            (date, category_id, merchant_id, merchant_name, amount, currency, region, approved, approved_at, description)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             txn_date.strftime("%Y-%m-%d"),
             category_id,
-            vendor_id,
-            vendor_name,
+            merchant_id,
+            merchant_name,
             amount,
             currency,
             region_name,
@@ -250,7 +250,7 @@ def print_summary(conn):
         ORDER BY SUM(t.amount) DESC
         LIMIT 5
     """)
-    print("\nTop 5 spending categories:")
+    print("\nTop 5 categories by spend:")
     for row in cursor.fetchall():
         print(f"  {row[0]}: {row[1]} txns, ${row[2]:,.2f}")
 
