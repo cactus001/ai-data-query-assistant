@@ -383,7 +383,7 @@ st.sidebar.markdown(
 )
 st.sidebar.markdown("---")
 st.sidebar.markdown(
-    "*Built by [Namratha Shivani Nuthi](https://linkedin.com) "
+    "*Built by [Namratha Shivani Nuthi](https://www.linkedin.com/in/namrathashivani144/) "
     "as a product prototype.*"
 )
 
